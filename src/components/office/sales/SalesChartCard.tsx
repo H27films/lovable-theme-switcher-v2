@@ -61,13 +61,22 @@ interface SalesChartCardProps {
   monthWindow: { anchor: string; months: string[] } | null;
   tappedBar: TappedBar | null;
   setTappedBar: (t: TappedBar | null) => void;
+  fillHeight?: boolean;
 }
 
-export const SalesChartCard = ({ branchKey: key, color, highlight, salesData, viewMode, monthFilter, yearFilter, monthWindow, tappedBar, setTappedBar }: SalesChartCardProps) => {
+export const SalesChartCard = ({ branchKey: key, color, highlight, salesData, viewMode, monthFilter, yearFilter, monthWindow, tappedBar, setTappedBar, fillHeight = false }: SalesChartCardProps) => {
   const data = viewMode === "month" ? buildMonthlyData(salesData, key, monthWindow) : viewMode === "week" ? buildWeeklyData(salesData, key, yearFilter, monthFilter) : buildDailyData(salesData, key, yearFilter, monthFilter);
     const total = viewMode === "month" ? monthlyWindowTotal(salesData, key, monthWindow) : salesGrandTotal(salesData, key, yearFilter, monthFilter);
   return (
-    <div style={{ flex: 1, minHeight: 110, maxHeight: 300, display: "flex", flexDirection: "column", background: "#F2EDE6", borderRadius: "18px", padding: "4px 12px 8px 12px" }}>
+    <div style={{
+      ...(fillHeight ? { flex: "1 1 0%", minHeight: 150, maxHeight: 300 } : {}),
+      display: "flex",
+      flexDirection: "column",
+      overflow: "hidden",
+      background: "#F2EDE6",
+      borderRadius: "18px",
+      padding: "4px 12px 8px 12px",
+    }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginTop: "2px", marginBottom: "2px", flexShrink: 0 }}>
         <span style={{ fontSize: "13px", fontWeight: 400, letterSpacing: "0.06em", fontFamily: "Raleway, inherit", color: "#2a2a2a" }}>
           {({ "Boudoir": "BOUDOIR", "Chic Nailspa": "CHIC NAILSPA", "Nur Yadi": "NUR YADI" } as Record<string, string>)[key] ?? key.toUpperCase()}
@@ -126,7 +135,14 @@ export const SalesChartCard = ({ branchKey: key, color, highlight, salesData, vi
                 const maxBarSize = viewMode === "month" ? 34 : viewMode === "week" ? (monthFilter === "all" ? 52 : 22) : 52;
 
         return (
-          <div style={{ position: "relative", height: 220 }} onClick={(e) => e.stopPropagation()}>
+          <div
+            style={{
+              position: "relative",
+              ...(fillHeight ? { flex: 1, minHeight: 0 } : { height: 220 }),
+              width: "100%",
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
             {tappedBar?.branchKey === key && (
               <div style={{
                 position: "absolute", top: 4, left: "50%", transform: "translateX(-50%)",
@@ -139,46 +155,48 @@ export const SalesChartCard = ({ branchKey: key, color, highlight, salesData, vi
                 <span style={{ fontSize: "13px", fontWeight: 500, color: "#fff", fontFamily: "Raleway, inherit" }}>RM {tappedBar.total.toLocaleString("en-MY", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
               </div>
             )}
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={chartData} barCategoryGap={viewMode === "month" ? "25%" : viewMode === "week" ? (monthFilter === "all" ? "8%" : "35%") : "10%"} margin={{ top: 14, right: 4, left: 0, bottom: 0 }}>
-                <CartesianGrid vertical={false} stroke="#e8e8e8" strokeWidth={0.8} />
-                <XAxis
-                  dataKey="week"
-                  interval="preserveStart"
-                  tick={{ fontSize: 10, fontFamily: "Raleway, inherit", fontWeight: 300, fill: "#888" }}
-                  axisLine={false}
-                  tickLine={false}
-                />
-                <YAxis
-                  ticks={yTicks}
-                  domain={domain}
-                  interval={0}
-                  tick={LeftAlignedYTick}
-                  axisLine={false}
-                  tickLine={false}
-                  tickFormatter={(v) => v >= 1000 ? `${Math.round(v / 1000)}k` : `${v}`}
-                  width={30}
-                />
-                <Bar
-                  dataKey={dataKey}
-                  isAnimationActive={false}
-                  maxBarSize={maxBarSize}
-                  cursor="pointer"
-                  shape={makeRoundedBar(color, highlight, viewMode === "day")}
-                  onClick={(barData: any) => {
-                    const barLabel = barData.period ?? barData.week;
-                    if (tappedBar?.branchKey === key && tappedBar?.label === barLabel) {
-                      setTappedBar(null);
-                    } else {
-                      setTappedBar({ branchKey: key, label: barLabel, total: barData.total });
-                    }
-                  }}
-                />
-                {viewMode === "month" && monthlyAvg !== null && (
-                  <ReferenceLine y={monthlyAvg} stroke="#888" strokeDasharray="4 3" strokeWidth={1} />
-                )}
-              </BarChart>
-            </ResponsiveContainer>
+            <div style={{ position: "absolute", inset: 0 }}>
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={chartData} barCategoryGap={viewMode === "month" ? "25%" : viewMode === "week" ? (monthFilter === "all" ? "8%" : "35%") : "10%"} margin={{ top: 14, right: 4, left: 0, bottom: 0 }}>
+                  <CartesianGrid vertical={false} stroke="#e8e8e8" strokeWidth={0.8} />
+                  <XAxis
+                    dataKey="week"
+                    interval="preserveStart"
+                    tick={{ fontSize: 10, fontFamily: "Raleway, inherit", fontWeight: 300, fill: "#888" }}
+                    axisLine={false}
+                    tickLine={false}
+                  />
+                  <YAxis
+                    ticks={yTicks}
+                    domain={domain}
+                    interval={0}
+                    tick={LeftAlignedYTick}
+                    axisLine={false}
+                    tickLine={false}
+                    tickFormatter={(v) => v >= 1000 ? `${Math.round(v / 1000)}k` : `${v}`}
+                    width={30}
+                  />
+                  <Bar
+                    dataKey={dataKey}
+                    isAnimationActive={false}
+                    maxBarSize={maxBarSize}
+                    cursor="pointer"
+                    shape={makeRoundedBar(color, highlight, viewMode === "day")}
+                    onClick={(barData: any) => {
+                      const barLabel = barData.period ?? barData.week;
+                      if (tappedBar?.branchKey === key && tappedBar?.label === barLabel) {
+                        setTappedBar(null);
+                      } else {
+                        setTappedBar({ branchKey: key, label: barLabel, total: barData.total });
+                      }
+                    }}
+                  />
+                  {viewMode === "month" && monthlyAvg !== null && (
+                    <ReferenceLine y={monthlyAvg} stroke="#888" strokeDasharray="4 3" strokeWidth={1} />
+                  )}
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
           </div>
         );
       })()}

@@ -99,6 +99,7 @@ export const SalesPanel: React.FC<Props> = ({ onClose }) => {
   return (
     <div style={{
       position: "fixed", top: 0, left: 0, right: 0, bottom: 0,
+      paddingTop: "env(safe-area-inset-top, 0px)",
       background: "hsl(var(--background))", zIndex: 100,
       display: "flex", flexDirection: "column",
       fontFamily: "Raleway, inherit",
@@ -120,7 +121,7 @@ export const SalesPanel: React.FC<Props> = ({ onClose }) => {
 
       {/* Charts area — flex column with gap (mirrors original wrapper so each card
           receives real height for the chart and keeps 12px spacing between boxes). */}
-      <div style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: "10px 16px 6px 16px", display: "flex", flexDirection: "column", gap: "12px" }} onClick={() => setTappedBar(null)}>
+      <div style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: "10px 16px 10px 16px", display: "flex", flexDirection: "column", gap: "12px" }} onClick={() => setTappedBar(null)}>
         {salesLoading && (
           <div style={{ textAlign: "center", padding: "40px", fontSize: "12px", fontWeight: 300, color: "hsl(var(--muted-foreground))" }}>Loading...</div>
         )}
@@ -141,6 +142,7 @@ export const SalesPanel: React.FC<Props> = ({ onClose }) => {
             monthWindow={monthWindow}
             tappedBar={tappedBar}
             setTappedBar={setTappedBar}
+            fillHeight
           />
         ))}
       </div>
